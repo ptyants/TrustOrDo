@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151114">
+    <link rel="icon" href="data:,">
+    <title>Trust Or Do - Thật Hay Thách</title>
+    <meta
+      name="description"
+      content="Game Thật Hay Thách dạng card, có mode đông người và couple, lưu state/log bằng cache trình duyệt."
+    >
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar" aria-label="Trust Or Do">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">TOD</div>
+          <div>
+            <p class="eyebrow">CSV deck party</p>
+            <h1>Trust Or Do</h1>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="resetDeckBtn" type="button" title="Reset deck đã bốc" aria-label="Reset deck đã bốc">
+            <span aria-hidden="true">↺</span>
+          </button>
+          <button class="icon-btn danger" id="clearAllBtn" type="button" title="Xóa cache game" aria-label="Xóa cache game">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="game-layout phase-setup">
+        <section class="panel setup-panel" aria-labelledby="setupTitle">
+          <div class="panel-heading">
+            <div>
+            <p class="eyebrow">Phòng chơi</p>
+              <h2 id="setupTitle">Tạo game</h2>
+            </div>
+            <span class="cache-pill" id="cacheStatus">Đã lưu</span>
+          </div>
+
+          <div class="field-block">
+            <label class="form-label" for="modeGroup">Chế độ</label>
+            <div class="mode-switch" role="group" aria-label="Chọn chế độ">
+              <button class="mode-btn active" id="modeGroup" type="button" data-mode="group">
+                Đông người
+              </button>
+              <button class="mode-btn" id="modeCouple" type="button" data-mode="couple">
+                Couple
+              </button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label class="form-label" for="levelSelect">Level card</label>
+            <select class="form-select" id="levelSelect"></select>
+          </div>
+
+          <div class="players-head">
+            <div>
+              <p class="eyebrow">Danh sách</p>
+              <h3>Người chơi</h3>
+            </div>
+            <button class="icon-btn add" id="addPlayerBtn" type="button" title="Thêm người chơi" aria-label="Thêm người chơi">
+              <span aria-hidden="true">+</span>
+            </button>
+          </div>
+
+          <div class="player-count">
+            <button class="icon-btn" id="removePlayerBtn" type="button" title="Giảm số người" aria-label="Giảm số người">
+              <span aria-hidden="true">−</span>
+            </button>
+            <strong id="playerCount">0</strong>
+            <button class="icon-btn" id="quickAddPlayerBtn" type="button" title="Tăng số người" aria-label="Tăng số người">
+              <span aria-hidden="true">+</span>
+            </button>
+          </div>
+
+          <div class="players-list" id="playersList"></div>
+
+          <div class="room-actions">
+            <button class="start-btn" id="startGameBtn" type="button">
+              Bắt đầu chơi
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="play-panel" aria-labelledby="playTitle">
+          <div class="play-header">
+            <div>
+              <p class="eyebrow">Lượt chơi</p>
+              <h2 id="playTitle">Bàn chơi</h2>
+            </div>
+            <div class="play-header-actions">
+              <button class="soft-btn compact" id="editRoomBtn" type="button">
+                Sửa phòng
+              </button>
+              <div class="round-badge" id="roundBadge">Round 1</div>
+            </div>
+          </div>
+
+          <div class="roles-grid" id="rolesGrid" aria-label="Role trong lượt"></div>
+
+          <div class="card-stage" id="cardStage">
+            <article class="game-card mode-group is-ready" id="gameCard" aria-live="polite">
+              <div class="card-corner top-left" id="cardCornerA">TOD</div>
+              <div class="card-corner top-right" id="cardCornerB">VI</div>
+              <div class="card-main">
+                <p class="card-kicker" id="cardKicker">Đang tải</p>
+                <h3 id="cardTitle">Trust Or Do</h3>
+                <p id="cardText">Card.csv</p>
+                <div class="choice-actions" id="choiceActions" aria-label="Chọn Thật hoặc Thách">
+                  <button class="draw-btn truth" id="drawTruthBtn" type="button">
+                    <span aria-hidden="true">?</span>
+                    Thật
+                  </button>
+                  <button class="draw-btn dare" id="drawDareBtn" type="button">
+                    <span aria-hidden="true">!</span>
+                    Thách
+                  </button>
+                </div>
+                <div class="card-next-actions" id="cardNextActions" hidden>
+                  <button class="next-btn" id="nextTurnBtn" type="button">
+                    <span>Tiếp</span>
+                    <span aria-hidden="true">›</span>
+                  </button>
+                </div>
+              </div>
+              <div class="card-meta">
+                <span id="cardMode">Đông người</span>
+                <span id="cardLevel">Tất cả level</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="table-actions">
+            <button class="soft-btn" id="skipTurnBtn" type="button">
+              <span aria-hidden="true">››</span>
+              Bỏ qua lượt
+            </button>
+            <button class="soft-btn" id="clearLogBtn" type="button">
+              <span aria-hidden="true">×</span>
+              Xóa log
+            </button>
+          </div>
+        </section>
+
+        <aside class="panel state-panel" aria-labelledby="stateTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Cache</p>
+              <h2 id="stateTitle">State & log</h2>
+            </div>
+          </div>
+
+          <div class="state-grid" id="stateGrid"></div>
+
+          <div class="deck-meter" aria-label="Tiến độ deck">
+            <div class="meter-head">
+              <span>Deck còn lại</span>
+              <strong id="deckRemainText">0/0</strong>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" id="deckProgress" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="log-head">
+            <div>
+              <p class="eyebrow">Lịch sử</p>
+              <h3>Log</h3>
+            </div>
+            <span id="logCount">0</span>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </aside>
+      </main>
+    </div>
+
+    <template id="playerRowTemplate">
+      <div class="player-row">
+        <span class="turn-dot" aria-hidden="true"></span>
+        <input class="form-control player-name" type="text" maxlength="24" aria-label="Tên người chơi">
+        <select class="form-select player-gender" aria-label="Giới tính">
+          <option value="female">Nữ</option>
+          <option value="male">Nam</option>
+          <option value="other">Khác</option>
+          <option value="private">Không nói</option>
+        </select>
+        <button class="icon-btn remove-player" type="button" title="Xóa người chơi" aria-label="Xóa người chơi">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </template>
+
+    <script src="./cards-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
